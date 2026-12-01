@@ -3,15 +3,30 @@ import dogs from '../data/dogs.json';
 import type { Dog } from '../types/Dog';
 import DogCard from '../components/DogCard';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 
 function Dogs() {
     const dogsList: Dog[] = dogs;
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const [search, setSearch] = useState('');
-    const [sortOrder, setSortOrder] = useState('default');
     const [minPrice, setMinPrice] = useState('');
     const [maxPrice, setMaxPrice] = useState('');
-    const [size, setSize] = useState('all');
+
+    const sortOrder = searchParams.get('sort') || 'default';
+    const size = searchParams.get('size') || 'all';
+
+    const handleSizeChange = (value: string) => {
+        const params = new URLSearchParams(searchParams);
+        params.set('size', value);
+        setSearchParams(params);
+    };
+
+    const handleSortChange = (value: string) => {
+        const params = new URLSearchParams(searchParams);
+        params.set('sort', value);
+        setSearchParams(params);
+    };
 
     const filteredDogs = dogsList
         .filter((dog) =>
@@ -73,7 +88,7 @@ function Dogs() {
 
                 <select
                     value={size}
-                    onChange={(e) => setSize(e.target.value)}
+                    onChange={(e) => handleSizeChange(e.target.value)}
                 >
                     <option value="all">Wszystkie wielkości</option>
                     <option value="small">Małe psy</option>
@@ -83,7 +98,7 @@ function Dogs() {
 
                 <select
                     value={sortOrder}
-                    onChange={(e) => setSortOrder(e.target.value)}
+                    onChange={(e) => handleSortChange(e.target.value)}
                 >
                     <option value="default">Domyślna kolejność</option>
                     <option value="asc">Od najtańszego</option>
